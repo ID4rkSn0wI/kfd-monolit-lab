@@ -4,6 +4,7 @@ import java.nio.file.FileSystemException
 import java.nio.file.Files
 import java.nio.file.Path
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.Test
@@ -41,21 +42,6 @@ class RepositoryAnalyzerTest {
             ),
             analysis.topFiles
         )
-
-        val output = StringBuilder()
-        val error = StringBuilder()
-        assertEquals(0, runAnalyzer(arrayOf(root.toString()), output, error))
-        assertEquals(
-            "By extension:\n" +
-                "kt: 2 files, 4 lines\n" +
-                "md: 1 file, 0 lines\n" +
-                "Top 3 files:\n" +
-                "src/A.kt: 2 lines\n" +
-                "src/B.kt: 2 lines\n" +
-                "README.md: 0 lines\n",
-            output.toString()
-        )
-        assertEquals("", error.toString())
     }
 
     @Test
@@ -114,16 +100,13 @@ class RepositoryAnalyzerTest {
     }
 
     @Test
-    fun missingOrFilePathReturnsNonzeroExitCode() {
+    fun rejectsMissingOrFilePath() {
         val file = write("single.kt", "one")
         for (path in listOf(root.resolve("missing"), file)) {
-            val error = StringBuilder()
-            assertEquals(1, runAnalyzer(arrayOf(path.toString()), StringBuilder(), error))
-            assertTrue(error.contains("Not a directory"))
+            val exception = assertThrows(IllegalArgumentException::class.java) {
+                analyzeDirectory(path.toFile())
+            }
+            assertTrue(exception.message.orEmpty().contains("Not a directory"))
         }
-
-        val error = StringBuilder()
-        assertEquals(1, runAnalyzer(emptyArray(), StringBuilder(), error))
-        assertTrue(error.contains("Usage:"))
     }
 }

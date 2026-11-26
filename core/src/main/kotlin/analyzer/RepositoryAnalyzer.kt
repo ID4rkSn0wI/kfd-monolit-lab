@@ -16,7 +16,7 @@ fun analyzeDirectory(root: File): RepositoryAnalysis {
     val ignoredDirectories = setOf(".git", ".gradle", "build")
     val allowedExtensions = setOf("kt", "kts", "md")
 
-    // Skip excluded directories before entering them.
+    // Skip excluded directories before descending into them.
     val files = root.walkTopDown()
         .onEnter { directory ->
             (directory == root || directory.name !in ignoredDirectories) &&
@@ -36,13 +36,13 @@ fun analyzeDirectory(root: File): RepositoryAnalysis {
         }
         .toList()
 
-    // Reuse the existing summary function for each group by extensions.
+    // Reuse the existing summary function for each extension group.
     val byExtension = files
         .groupBy { File(it.path).extension }
         .toSortedMap()
         .mapValues { (_, group) -> summarize(group) }
 
-    // Sort by line count and then by path. After all we take 3 top results.
+    // Break line-count ties by relative path for deterministic results.
     val topFiles = files
         .sortedWith(
             compareByDescending<FileStat> { it.lines }.thenBy { it.path }

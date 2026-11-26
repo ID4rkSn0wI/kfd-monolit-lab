@@ -1,6 +1,11 @@
-# Repository Analyzer — Monolith
+# Repository Analyzer
 
-## Monolithic Application
+## Modular Application
+
+The analyzer is a Kotlin command-line application split into two Gradle modules:
+
+- `:core` handles file traversal, counting, and sorting.
+- `:cli` handles arguments, output, and exit codes, and depends on `:core` via `implementation(project(":core"))`.
 
 The tool recursively scans regular UTF-8 text files with the `.kt`, `.kts`, and `.md` extensions.
 
@@ -18,13 +23,13 @@ Invalid input causes the CLI to print an error and return a nonzero exit code.
 From the repository root on Linux or macOS:
 
 ```bash
-bash ./gradlew run --args="." --console=plain
+bash ./gradlew :cli:run --args="." --console=plain
 ```
 
 On Windows:
 
 ```powershell
-.\gradlew.bat run --args="." --console=plain
+.\gradlew.bat :cli:run --args="." --console=plain
 ```
 
 Replace `.` with the path to the directory you want to analyze. The program accepts exactly one argument.
@@ -70,25 +75,28 @@ On Windows:
 
 The tests cover both reports for the four-file example, an empty directory, all three supported extensions,
 ignored directories and extensions, selection of the top three among four matching files, symbolic links,
-invalid paths, and a missing CLI argument.
+invalid paths, and a missing CLI argument. Calculation tests run independently with `:core:test`.
 
-## Repository Links(ToDo)
+## Repository Links
 
-- [Monolith commit]()
-- [`hw/repo-analyzer` branch]()
-- [GitHub CI pipelines for this branch]()
+- [Monolith commit](https://github.com/ID4rkSn0wI/kfd-monolit-lab/commit/8a62fab3778102d939f06df16069e32abf1f6f59)
+- [Modules commit](ToBeAdded)
+- [`hw/repo-analyzer` branch](https://github.com/ID4rkSn0wI/kfd-monolit-lab/tree/hw/repo-analyzer)
+- [GitHub CI pipelines for this branch](https://github.com/ID4rkSn0wI/kfd-monolit-lab/actions/runs/)
 
-## Expected results
+## Incremental Build Experiment
 
-| Compilation task | Prediction after the change |
-| --- | --- |
-| `:core:compileKotlin` | Re-executed (not `UP-TO-DATE`) |
-| `:cli:compileKotlin` | `UP-TO-DATE` cause public API won't change |
+The implementation of `summarize()` in `:core` was changed from `sumOf` to `fold` 
+without modifying its public API or behavior.
 
-The `:core` source changed, so Gradle is expected to recompile it.
-Because the edit does not change the public API seen by `:cli`, its Kotlin compilation may remain `UP-TO-DATE`.
+Both builds were performed using `gradlew build --console=plain`, without running `clean` between them.
 
-## Next Stage
+| Compilation task | Prediction after the change | Actual result |
+| --- | --- | --- |
+| `:core:compileKotlin` | Re-executed (not `UP-TO-DATE`) | Re-executed |
+| `:cli:compileKotlin` | `UP-TO-DATE` because the public API remains unchanged | `UP-TO-DATE` |
 
-The next stage will split the project into `:core` (file traversal, counting, and sorting) and
-`:cli` (arguments, output, and exit codes).
+Both predictions were confirmed. Gradle re-executed the compilation of `:core` because its implementation changed, 
+while the compilation of `:cli` remained `UP-TO-DATE` because the public API of `:core` was unchanged. 
+Tests in both modules were executed successfully to verify that the updated implementation 
+preserved the application's behavior.
