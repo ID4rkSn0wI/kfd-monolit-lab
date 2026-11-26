@@ -80,7 +80,7 @@ invalid paths, and a missing CLI argument. Calculation tests run independently w
 ## Repository Links
 
 - [Monolith commit](https://github.com/ID4rkSn0wI/kfd-monolit-lab/commit/8a62fab3778102d939f06df16069e32abf1f6f59)
-- [Modules commit](ToBeAdded)
+- [Modules commit](https://github.com/ID4rkSn0wI/kfd-monolit-lab/commit/a76440d48f4ae914afbaf5b0204501ebea8c69a7)
 - [`hw/repo-analyzer` branch](https://github.com/ID4rkSn0wI/kfd-monolit-lab/tree/hw/repo-analyzer)
 - [GitHub CI pipelines for this branch](https://github.com/ID4rkSn0wI/kfd-monolit-lab/actions/runs/)
 
